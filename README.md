@@ -1,405 +1,204 @@
-# 电影感视频提示词工程师 · Cinematic Video Prompt Engineer
-
-![版本](https://img.shields.io/badge/version-v2.0.0-blue)
-[![许可](https://img.shields.io/badge/license-MIT-green)](LICENSE)
-
-把一句剧情、小说片段或剧本写成可以交给视频模型的拍摄提示词。也可以只做其中一步：拆场次、设计参考图、续接原片，或找出成片从哪里开始偏离预期。
-
-**[安装与更新](#安装) · [快速开始](#快速开始) · [工作流](#工作流) · [时长规则](#时长规则) · [案例展示](#案例展示) · [更新日志](#更新日志)**
-
-## 先看成片
-
-| 案例 | 观察重点 |
-| --- | --- |
-| [古风女子从笑到哭](assets/demos/emotional-closeup.mp4) | 笑容先松动，还是眼泪先落下？ |
-| [独居女孩发现陌生钥匙](assets/demos/suspense-key.mp4) | 门锁声、视线和钥匙，谁先把危险透露给观众？ |
-| [除夕饭桌上的三人对话](assets/demos/dialogue-scene.mp4) | 父亲说话时，母亲的沉默如何改变女儿的判断？ |
-| [30 秒都市婚姻争吵 · 韩语密集对白](assets/demos/korean-marriage-argument-30s.mp4) | 快速对白中，哪里换气，哪里把镜头留给听者？ |
-
-下方[完整案例](#案例展示)保留了当时的输入和输出，方便对照视频。它们是历次创作样本，并非 v2.0.0 重新生成的测试结果。
-
-## 快速开始
-
-安装后，在支持 Skill 的助手中选择 `cinematic-video-prompt-engineer`，或用助手支持的调用方式发送下面的剧情：
-
-```text
-请用 $cinematic-video-prompt-engineer 走直接视频路径，16:9，写一段 12 秒的戏。
-父亲把两张车票放上饭桌。女儿看了一眼，把其中一张推回去，说：“这次我自己去。”
-父亲没有接。保留原话，不要配乐。
-```
-
-默认会先简述**剧情诊断**和**电影化改写策略**，再交付当前阶段的内容。比如，这场戏的关键是女儿把票推回去之后，父亲有没有伸手。提示词可以这样写：
-
-> **示例节选 · 7–12 秒**：票角擦过桌面，停在父亲右手边。女儿说完“自己去”，手已收回桌下。父亲的食指抬了一下，又压回桌面。镜头不切，让车票和两只手之间的空隙留在画面里。厨房水壶轻响，没人再说话。
-
-想换一种交付方式，只需补一句：
-
-| 你可以说 | 本轮会拿到什么 |
-| --- | --- |
-| “先给诊断和改写策略，等我确认。” | 先定方向，暂不写成品。确认后说“继续”。 |
-| “只给最终提示词。” | 省略分析，沿用已选制作路径和素材。 |
-| “只分析这份提示词为什么太长，不改写。” | 指出重复和冲突，不要求你提供成片。 |
-| “只做一张三格分镜板的生图词。” | 一张分镜板的文字提示词，不附整套资产或视频稿。 |
-
-## 工作流
-
-**v2.0 仍然只需安装一个主 Skill。** 助手按当前任务读取表演、摄影、声音、动作、参考图和返修等相关规则。主包可以独立工作，仓库不包含可选的动作编排子 Skill。
-
-### 路径一：直接写视频
-
-适合没有参考图，或想先试一版剧情的创作者。每段提示词写清人物、场景、起始动作和关键道具，复制到新会话也能读懂。
-
-- **表演与对白**：先确定人物为什么开口，再把目光、换气、停顿和反应落到具体字句上。保留指定台词、语种、说话人和顺序。密集对白先判断能否演完，不按固定字数删词。
-- **摄影与调度**：根据观众需要看见的证据决定景别、走位和切点。固定机位不等于人物不动；一镜到底可以移动摄影机，但不靠暗切跳过动作。
-- **声音与光影**：把音效放到事件发生的瞬间，交代声源、空间和光线变化。例如门合上后，街声先变闷，而不是突然消失。
-- **动作与结果**：交接物品要能看出谁接稳、谁松手；悬疑戏要区分观众已看到的线索和角色真正注意到的线索。
-
-### 路径二：先做参考图
-
-适合跨场复用人物、场景或道具，或希望画面沿用特定构图、光源和色调的项目。
-
-1. **盘点素材**：已有的先复用。只规划本场，就只列本场所需；要求全片基础图包，就覆盖所有必要场次。
-2. **准备基础图**：按需给出单人角色卡、无人场景和关键道具的生图提示词。需要多人关系图、动作关键帧或首尾帧时，先确认它们依赖的基础图。
-3. **核对实图**：说明哪张图管身份、空间、姿势或光色。以实际选中的图为准，不把原本计划却没画出来的细节当成事实。
-4. **写视频提示词**：简要绑定素材，把篇幅留给动作、对白、运镜和变化。首帧通常只锁开场，不限制整条视频的景别。
-
-```text
-9:16 竖屏，宋代夫妻隔桌相对。妻子推过和离书，丈夫伸手却停住，她起身离开。
-走参考图优先路径。先只列素材清单，说明哪些可以复用，等我选图再继续。
-```
-
-已有分镜板、走位预演、参考视频或音频时，可以分别指定用途，例如“只参考视频里两人的走位，不继承人物、服装和声音”。分镜板里的连续动作不一定要切镜，格线和编号也不必进入成片。
-
-### 长故事与接片
-
-| 任务 | 示例说法 | 处理方式 |
-| --- | --- | --- |
-| 选高光 | “只选最值得拍的一个片段。” | 挑出独立成立的事件或转折。 |
-| 完整改编 | “覆盖全文，先只给连续短片总结构表。” | 按因果拆段，列时长、人物、道具状态和衔接点，等你继续。 |
-| 下一场 | “他把信塞进左侧衣袋，起身离开。” | 继承上一段的持物、位置和情绪，可以换角度推进故事。 |
-| 补片头 | “在这段通话前补 5 秒接电话的过程。” | 从原片第一帧倒推起点，按正常时间顺序写新增动作。 |
-| 延长尾部 | “原片 12 秒，接到 15 秒，只留雨声和沉默。” | 只写新增的 3 秒，不重复台词，不硬加情节。 |
-
-### 评估与返修
-
-提供原始要求、实际提交的提示词和带声成片，指出最在意的时间点。只有截图时，可以评估构图、色调和可见状态，不能据此判断整段动作或声音。
-
-- **只评估**：“她到底有没有看向托盘里的黄铜钥匙？先别改稿。”
-- **局部编辑**：“只去掉原片第 3 至 6 秒的配乐，保留对白、环境声和画面。”返回限定时间和对象的编辑指令。
-- **修改生成提示词**：“她提前落泪了。只改第二镜，第一滴泪必须在‘你走吧’之后。”
-- **低成本试拍**：“甲的画外音响起时乙总跟读，先给最短验证方案。”先分辨声音与口型问题，再决定改哪里。
-
-## 时长规则
-
-**默认单段最长 30 秒，不默认写满 30 秒。** 没指定时长时，按实际动作、台词、停顿和反应选择。明确要求更长的单段时，可以写 45 秒、60 秒或更长。
-
-| 输入 | 输出 |
-| --- | --- |
-| 全片 60 秒，分段写 | 多段合计 60 秒，默认每段不超过 30 秒 |
-| 单段 45 秒，允许切镜 | 一条完整的 0–45 秒时间轴，可含多个镜头 |
-| 60 秒一镜到底 | 一条连续时间轴，不在 30 秒处重启或切镜 |
-| 每段最长 45 秒 | 允许单段超过 30 秒，不要求每段都写到 45 秒 |
-
-<details>
-<summary>查看最终视频提示词的字符预算</summary>
-
-| 单段时长 | 成品字符上限 |
-| --- | ---: |
-| 不超过 15 秒 | 2,000 |
-| 超过 15 秒，至 24 秒 | 3,200 |
-| 超过 24 秒，至 30 秒 | 4,000 |
-| 明确指定超过 30 秒 | 4,000 × 实际秒数 ÷ 30，向上取整 |
-
-例如 45 秒为 6,000 字符，60 秒为 8,000 字符。只统计交给模型的那段文字，包括对白、绑定说明和标点，不含另外的诊断、策略和生图提示词。上限不是写作目标。
-
-</details>
-
-本项目主要交付**文字提示词**，可用于 Seedance、Kling、MiniMax H3、Wan3.0、海螺等视频模型。写出一条 60 秒提示词不代表目标平台能一次生成 60 秒视频。实际生成、素材输入、编辑能力与费用取决于你使用的工具；只请求文字不会自动提交生成任务。
-
-## 更新日志
-
-本部分仅保留最近三次更新内容。
-
-### v2.0.0 · 按任务调用专业能力（2026-12-18）
-
-- 重整工作流，区分当前交付阶段、制作路径和输出详略。支持单独审稿、设计分镜板、有序关键帧与走位预演。
-- 区分剧情续写、片头补写、同镜延长和局部编辑；增加成片诊断、最小范围返修和试拍方案。
-- 加强说话人归属、画外音、视线、接触结果及声音跨镜衔接。单段默认上限 30 秒，明确要求时允许更长时间轴。
-
-### v1.9.7 · 自更新、关键帧与表演返修（2026-12-03）
-
-- 增加“更新你自己”，更新前备份、更新后校验。区分场景底图与叙事关键帧，补充表演误读与返修方法。
-
-### v1.9.6 · 叙事连续性与参考图证据（2026-11-30）
-
-- 分开控制提示词、对白与画面文字的语言；根据实际尾帧和参考素材检查跨镜动作、人物与道具状态。
-
-## 作者
-
-赛博杰尼
-
-- 抖音：[https://v.douyin.com/xWmvnWdJUS8/](https://v.douyin.com/xWmvnWdJUS8/)
-- X：[https://x.com/Merak1990](https://x.com/Merak1990)
-- 公众号：Newshare
-
-<img src="assets/images/newshare-qrcode.png" alt="Newshare 公众号二维码" width="180">
-
-## 安装
-
-### Agent 工具用户
-
-在 Codex、**Claude Code**、Workbuddy 等支持 Skill 安装的 Agent 工具中，直接发送：
-
-```text
-请从这个链接中安装skill：https://github.com/CyberJ0605/cinematic-video-prompt-engineer-skill
-```
-
-### 手动安装
-
-下载仓库 ZIP 并解压，把整个 [cinematic-video-prompt-engineer](cinematic-video-prompt-engineer/) 文件夹放进助手的技能目录。确认打开该文件夹就能看到 `SKILL.md`、`references/`、`agents/` 和 `scripts/`，不要只复制入口文件。重新打开会话后，按助手提供的方式选择技能。
-
-### 更新已安装的版本
-
-已安装 v1.9.7 或更高版本时，先调用本 Skill，再发送：
-
-```text
-更新你自己
-```
-
-助手需要能访问 GitHub 并写入当前安装目录。更新流程会比较官方主包、备份被替换的内容并校验结果。更新成功后新开会话。旧版本没有此入口时，请重新安装。
-
-不支持安装 Skill 的普通聊天工具可以试用[通用提示词版](PROMPT_VERSION.md)。该文件独立维护，不包含 v2.0 的完整规则库和自更新流程。
-
-## 案例展示
-
-展开每个案例可查看当时的完整提示词。页面无法直接播放时，请点击“查看视频文件”。
-
-### 案例 1：情绪特写，古风女子从笑到哭
-
-效果重点：测试超近面部长镜头中的微表情递进、眼神变化和克制落泪。
-
-**原始剧情**
-
-保持同一位古代宫廷女子不变，用超近面部长镜头表现她从强撑微笑到彻底破防落泪。
-
-**调用方式**
-
-```text
-请用 $cinematic-video-prompt-engineer 写一段古代宫廷女子从笑到哭的超近面部长镜头情绪戏，保持人物、服装、烛光宫殿背景不变，全程无台词。
-```
-
-**生成视频**
-
+Cinematic Video Prompt Engineer
+English edition · maintained by walid23dz
+
+
+
+
+
+Turn a single plot line, a novel excerpt, or a script into a shooting prompt you can hand straight to a video model. Or do just one step of the job: break a story into scenes, design reference images, continue an existing clip, or find out where a finished video starts drifting from what you expected.
+About this fork · See it in action · Quick start · Workflow · Duration rules · Installation · Examples · Changelog · Files & feedback · Credits · License
+About this fork
+This repository is a fork of CyberJ0605/cinematic-video-prompt-engineer-skill, published as the English edition.
+What changed
+Details
+README
+Fully translated into English and redesigned for easier scanning: cleaner navigation, consistent tables, and all four examples localized.
+Examples
+Every sample prompt and sample skill output has been translated into English. The Korean dialogue in Example 4 is kept in its original language, because it is the performance itself.
+Skill package
+cinematic-video-prompt-engineer/ is the upstream v2.0.0 skill, unmodified. Only the documentation page was localized.
+Credit
+The skill design, workflow, and rule library belong to the original author, CyberJ0605 (赛博杰尼). See Credits.
+See it in action
+Demo
+What to watch for
+A court lady goes from smiling to crying
+Does the smile crack first, or do the tears fall first?
+A woman living alone finds a stranger's key
+The lock, the gaze, and the key — which one tips off the audience first?
+Three people at the New Year's Eve dinner table
+While the father speaks, how does the mother's silence change the daughter's judgment?
+30-second urban marriage argument · dense Korean dialogue
+In fast dialogue, where does she catch a breath, and where does the camera stay on the listener?
+The full examples below keep the original inputs and outputs so you can compare them with the videos. They are samples from past sessions, not outputs regenerated for v2.0.0.
+Quick start
+After installing, select cinematic-video-prompt-engineer in an assistant that supports Skills, or send the plot below using whatever invocation syntax your assistant supports:
+Use $cinematic-video-prompt-engineer in direct-video mode, 16:9, and write a 12-second scene.
+The father sets two train tickets on the dinner table. The daughter glances at them, pushes one back, and says: "I'm going on my own this time."
+The father doesn't pick it up. Keep the line verbatim. No music.
+By default you'll get a brief story diagnosis and a cinematic rewrite strategy first, then the deliverable for the current stage. In this scene, the key beat is whether the father reaches for the ticket after the daughter pushes it back. The prompt might read:
+Sample excerpt · 7–12s: The corner of the ticket scrapes across the table and stops beside the father's right hand. By the time the daughter finishes "on my own," her hand is already back under the table. The father's index finger lifts, then presses back down on the tabletop. The camera does not cut, leaving the gap between the ticket and the two hands in frame. The kettle hums softly in the kitchen. No one speaks again.
+To change the deliverable, add one sentence:
+You say
+What you get this turn
+"Give me the diagnosis and rewrite strategy first, wait for my confirmation."
+Direction first, no finished prompt yet. Say "continue" once you approve.
+"Just the final prompt."
+Analysis skipped; keeps the chosen production path and assets.
+"Only analyze why this prompt is too long. Don't rewrite it."
+Points out repetition and conflicts; no finished video needed.
+"Just a text prompt for a single three-panel storyboard image."
+One text prompt for the storyboard image, with no asset pack or video script.
+Workflow
+v2.0 still installs as a single main Skill. The assistant reads the relevant rules for performance, cinematography, sound, movement, reference images, and repair based on the task at hand. The main package works standalone; this repo does not include the optional action-choreography sub-skill.
+Path 1: Write the video directly
+Best for creators with no reference images, or those who want to test a version of the story first. Each prompt spells out the characters, setting, opening action, and key props so it still reads clearly when pasted into a fresh session.
+Performance & dialogue: decide why the character speaks before mapping gaze, breath, pauses, and reactions onto specific words. Keep the specified lines, language, speaker, and order. For dense dialogue, first judge whether it can be performed; don't cut words against a fixed character count.
+Cinematography & blocking: choose shot size, movement, and cut points based on the evidence the audience needs to see. A locked-off camera doesn't mean frozen characters; a oner can move the camera, but never skips action with hidden cuts.
+Sound & lighting: place sound effects at the exact moment the event happens, and establish the source, space, and lighting changes. For example, once the door closes, street noise turns muffled first rather than vanishing outright.
+Action & outcome: hand-offs must show who grips firmly and who lets go; suspense must separate clues the audience has seen from clues the character has actually noticed.
+Path 2: Reference images first
+Best for projects that reuse characters, locations, or props across scenes, or that want to lock composition, light source, and color palette.
+Inventory assets: reuse what already exists first. If you're only planning this scene, list only what this scene needs; if you ask for a full-film base image pack, cover every necessary scene.
+Prepare base images: provide image prompts for solo character cards, empty sets, and key props as needed. For multi-character relationship sheets, action keyframes, or first/last frames, confirm the base images they depend on first.
+Verify against real images: state which image governs identity, space, pose, or light and color. Treat the images actually selected as ground truth; don't treat planned-but-unrendered details as fact.
+Write the video prompt: bind assets briefly and spend the word count on action, dialogue, camera movement, and change. The first frame usually only locks the opening; it doesn't restrict the shot size of the whole video.
+9:16 vertical, a Song-dynasty couple facing each other across a table. The wife pushes the divorce paper across; the husband reaches out and stops. She stands and leaves.
+Use the reference-first path. List the asset checklist only, note which assets can be reused, and wait for me to pick images before continuing.
+If you already have a storyboard sheet, blocking previz, reference video, or audio, you can assign each a role — e.g. "use only the two characters' blocking from the video; don't inherit the characters, costumes, or voices." Continuous action in a storyboard doesn't have to become cuts, and panel lines and numbers don't need to make it into the final video.
+Long stories & continuations
+Task
+Example request
+How it's handled
+Pick the highlight
+"Just pick the one segment most worth shooting."
+Choose an event or turn that stands on its own.
+Full adaptation
+"Cover the whole text; give me only an overall structure table for a continuous short film first."
+Split into segments by cause and effect; list duration, characters, prop states, and connection points; wait for you to continue.
+Next scene
+"He tucks the letter into his left pocket and gets up to leave."
+Inherit the previous segment's held objects, positions, and emotions; advance the story from a new angle.
+Add an opening
+"Add 5 seconds before this call showing her picking up the phone."
+Work backward from the first frame of the existing clip; write the new action in normal chronological order.
+Extend the ending
+"Original clip is 12s; extend to 15s, keeping only rain and silence."
+Write only the new 3 seconds; don't repeat dialogue or force new plot.
+Review & repair
+Provide the original request, the prompt actually submitted, and the final video with sound, and point out the moment you care about most. With screenshots only, you can evaluate composition, color, and visible states, but not judge full action or sound.
+Review only: "Does she actually look at the brass key on the tray? Don't revise the draft yet."
+Local edit: "Remove only the music from 3–6s of the original clip; keep dialogue, ambience, and picture." Returns an edit instruction limited to that time range and object.
+Revise the generation prompt: "She cries too early. Change only the second shot; the first tear must fall after 'You should go.'"
+Low-cost test: "Whenever A's voice-over starts, B keeps mouthing along. Give me the shortest validation plan first." Separate voice vs. lip-sync issues before deciding what to change.
+Duration rules
+Default: each clip is at most 30 seconds — and doesn't default to filling all 30 seconds. When no duration is specified, choose based on the actual action, lines, pauses, and reactions. When a longer single clip is explicitly requested, 45s, 60s, or longer is allowed.
+Input
+Output
+60s total, written in segments
+Multiple segments totaling 60s, each at most 30s by default
+Single 45s clip, cuts allowed
+One complete 0–45s timeline, may contain multiple shots
+60s oner (one continuous shot)
+One continuous timeline; no restart or cut at 30s
+Max 45s per segment
+Single segments may exceed 30s; not required to fill 45s
+View the character budget for the final video prompt
+This project primarily delivers text prompts that can be used with video models such as Seedance, Kling, MiniMax H3, Wan3.0, and Hailuo. Writing a 60-second prompt does not mean your target platform can generate a 60-second video in one go. Actual generation, asset input, editing capabilities, and cost depend on the tool you use; requesting text alone does not automatically submit a generation job.
+Installation
+Agent tool users
+In Codex, Claude Code, WorkBuddy, or any agent tool that supports Skill installation, send:
+Please install the skill from this link: https://github.com/walid23dz/cinematic-video-prompt-engineer-skill
+Manual install
+Download the repo ZIP and unzip it. Place the entire cinematic-video-prompt-engineer folder into your assistant's skills directory. When you open that folder you should see SKILL.md, references/, agents/, and scripts/ — don't copy only the entry file. Reopen your session and select the skill the way your assistant provides.
+Updating an installed version
+If you have v1.9.7 or newer installed, invoke the skill first, then send:
+Update yourself
+The assistant needs access to GitHub and write access to the current install directory. The update flow compares the official main package, backs up the files being replaced, and verifies the result. Start a new session after a successful update. If your older version doesn't have this entry point, reinstall.
+Note for this fork: the skill's self-update compares against the official upstream package. If you want the upstream behavior, install from the original repository.
+If your chat tool doesn't support Skill installation, try the universal prompt edition. That file is maintained separately and does not include the full v2.0 rule library or the self-update flow.
+Examples
+Expand each example to see the full prompt from that session. If a video won't play inline, click "View video file."
+Example 1: Emotional close-up — a court lady goes from smiling to crying
+What it tests: micro-expression progression, eye changes, and restrained tears in an extreme close-up long take.
+Original plot
+Keep the same ancient court lady throughout; use an extreme close-up long take to show her going from a forced smile to completely breaking down in tears.
+How it was invoked
+Use $cinematic-video-prompt-engineer to write an extreme close-up long-take emotional scene of an ancient court lady going from smiling to crying. Keep the character, costume, and candlelit palace background unchanged. No dialogue at all.
+Generated video
 <video src="./assets/demos/emotional-closeup.mp4" controls width="720"></video>
-
-[查看视频文件](./assets/demos/emotional-closeup.mp4)
-
-<details>
-<summary>查看 skill 输出内容</summary>
-
-```text
-【剧情诊断】
-情绪核心：她不是单纯哭泣，而是在“必须保持体面”和“情绪彻底破防”之间被撕开。
-视觉核心：古代宫廷女子、烛光、超近面部特写、强撑笑意、眼眶泛红、笑容瓦解、无声落泪。
-结构判断：主结构为 10 秒超近面部长镜头情绪弧，全程无台词、无第二人。
-时长判断：10 秒适合呈现从笑到哭的完整微表情变化。
-取舍与补全：保留固定机位和同一人物设定，不加入肢体动作和复杂剧情。
-
-【电影化改写策略】
-使用固定 ECU/CU 镜头，让情绪全部落在眼神、嘴角、双唇、下眼睑、泪水和呼吸里。笑不是开心，而是最后的体面；哭不是爆发，而是体面撑不住后的崩塌。
-
-【建议先生成的参考图】
-人物参考图：古代宫廷女子，二十六岁左右，清瘦端庄，鹅蛋脸，黑发半挽，深青色素雅宫装，少量金色发簪，烛光侧照，深色宫殿背景，超近面部特写，嘴角带一抹强撑的微笑，眼眶微红但尚未落泪，真实古装电影质感，低饱和色调。
-
-【最终视频提示词】
-基础概括：这是一段 10 秒古代宫廷女子从笑到哭的超近面部长镜头情绪弧。固定机位 ECU/CU，全程无台词、无第二人，烛光宫殿背景，面部稳定不变形，五官清晰，动作自然流畅，无模糊无闪烁无抖动。
-
-0-2s：她直视镜头，嘴角原本挂着一抹极浅的笑，像还在努力维持最后的体面。眼神柔和却空，笑意停在嘴边，没有真正抵达眼底。
-2-4s：笑意开始失控。她的嘴角微微上扬得更明显，像想把情绪伪装成轻松，可下眼睑轻轻颤动，瞳孔微微发散。她眨眼变慢，眼眶开始泛红。
-4-6s：那抹笑变得脆弱。她轻轻吸一口气，嘴角还在笑，却开始不受控制地发颤。泪水在下睫毛处晶莹闪动，聚满却没有落下。
-6-8s：笑容彻底撑不住。她的嘴角一点点落下，双唇慢慢抿住，随后轻颤。眼神从强撑的温柔变成破碎失焦，第一滴泪沿着脸颊滑落。
-8-10s：她缓缓垂下眼帘，更多泪水无声滚落，残留的笑意完全瓦解。最后一秒，她极轻地吸了一口气，像把哭声压回胸腔。烛火声变得清晰，Fade to Black。
-负面约束：不要夸张嚎哭，不要突然表情跳变，不要现代妆容，不要过度磨皮，不要脸部畸变，不要字幕水印。
-```
-
-</details>
-
-### 案例 2：悬疑，独居女孩发现陌生钥匙
-
-效果重点：测试低照度悬疑空间、声音线索和“不直接揭示危险”的恐惧建立。
-
-**原始剧情**
-
-深夜独居女孩回到家，发现玄关鞋柜上多了一把不属于自己的钥匙。她以为是自己记错了，走进客厅后，听见卧室里传来很轻的手机震动声。
-
-**调用方式**
-
-```text
-请用 $cinematic-video-prompt-engineer 处理这个剧情：
-深夜独居女孩回到家，发现玄关鞋柜上多了一把不属于自己的钥匙。她以为是自己记错了，走进客厅后，听见卧室里传来很轻的手机震动声。
-```
-
-**生成视频**
-
+View video file
+View the skill output
+Example 2: Suspense — a woman living alone finds a stranger's key
+What it tests: low-light suspense space, sound cues, and building fear without directly revealing the danger.
+Original plot
+Late at night, a woman living alone comes home and finds a key on the entryway shoe cabinet that isn't hers. She assumes she just forgot, walks into the living room, and hears a faint phone vibration from the bedroom.
+How it was invoked
+Use $cinematic-video-prompt-engineer to handle this plot:
+Late at night, a woman living alone comes home and finds a key on the entryway shoe cabinet that isn't hers. She assumes she just forgot, walks into the living room, and hears a faint phone vibration from the bedroom.
+Generated video
 <video src="./assets/demos/suspense-key.mp4" controls width="720"></video>
-
-[查看视频文件](./assets/demos/suspense-key.mp4)
-
-<details>
-<summary>查看 skill 输出内容</summary>
-
-```text
-【剧情诊断】
-情绪核心：恐惧不是来自看见危险，而是意识到“家里可能已经有人”。
-视觉核心：玄关陌生钥匙、女孩犹豫的手、空客厅、卧室门缝、手机震动声。
-结构判断：适合 15 秒低照度现实主义悬疑连续剪辑，用空间推进制造不安，不出现怪物或袭击。
-时长判断：15 秒只呈现发现异常、试图合理化、第二个异常出现、停在恐惧确认。
-取舍与补全：补入她给自己找理由的低声台词和卧室手机震动声；结尾停在门缝前，不揭示房内。
-
-【电影化改写策略】
-用低照度现实主义，不靠尖叫和突脸。镜头跟随她从玄关到客厅，声音比画面更重要：钥匙轻响、冰箱低频、远处电梯、卧室里不属于她的手机震动。
-
-【建议先生成的参考图】
-人物参考图：年轻独居女性，二十多岁，日常通勤衣服，神情疲惫但警觉，低照度冷蓝室内光，真实悬疑电影质感。
-场景参考图：深夜独居女性公寓玄关到客厅的连续空间，前景左侧是玄关鞋柜，中景是半暗客厅，背景右侧卧室门半掩，玄关暖黄小灯与窗外冷蓝城市光混合，空间纵深清晰，无人物。
-关键道具参考图：一把陌生银色钥匙，放在玄关鞋柜上，旁边是女孩自己的钥匙，低照度暖黄小灯，近景，真实电影道具质感。
-
-【最终视频提示词】
-基础概括：这是一段 15 秒低照度现实主义悬疑连续剪辑。深夜独居女孩回家，在玄关鞋柜上发现一把陌生钥匙，她试图说服自己只是记错；走进客厅后，卧室里传来很轻的手机震动声，她终于意识到家里可能有人。全片不出现怪物，不突脸，恐惧来自空间和声音。
-
-镜头01（0-4s）：CU，50mm，玄关鞋柜。女孩推门进家，门锁“咔哒”落下，楼道声被切断。鞋柜上放着她的钥匙旁边，竟多了一把陌生银色钥匙。她伸手停在半空，指尖没有碰它，呼吸轻轻一滞。
-镜头02（4-7s）：MCU，手持轻微跟拍。女孩低头盯着钥匙，眼神从疑惑变成不安，又强行压下去。她小声对自己说：“可能是我忘了吧……” 说完后，她把包慢慢放下，动作刻意放轻。
-镜头03（7-11s）：LS，24mm，客厅纵深构图。屋里没有开主灯，窗外城市冷光把家具切成灰蓝色轮廓。卧室门半掩，门缝里一片黑。环境声：冰箱低频、电梯远处运行声、她袜子踩在地板上的轻微摩擦声。她停住，侧耳听。
-镜头04（11-15s）：ECU，85mm，女孩侧脸与卧室门缝同框。卧室里传来极轻的手机震动声：“嗡……嗡……” 她的眼睛微微睁大，瞳孔轻微扩散，下眼睑颤动，嘴唇慢慢抿住。震动声停，她不敢眨眼，缓慢转头看向门缝，Fade to Black。
-负面约束：不要鬼怪，不要血腥，不要突脸惊吓，不要尖叫，不要夸张恐怖音乐，不要字幕水印，不要面部畸变。
-```
-
-</details>
-
-### 案例 3：多人对话戏，除夕饭桌冲突
-
-效果重点：测试多人对话的台词时长、反应镜头、家庭权力关系和沉默气氛。
-
-**原始剧情**
-
-除夕夜饭桌上，一家三口吃饭。父亲突然宣布要把家里的老房子卖掉，母亲假装夹菜不说话，女儿停下筷子问为什么。父亲说这是为了她以后好，女儿意识到父母其实早就决定了，气氛变得很冷。
-
-**调用方式**
-
-```text
-请用 $cinematic-video-prompt-engineer 处理这个剧情：
-除夕夜饭桌上，一家三口吃饭。父亲突然宣布要把家里的老房子卖掉，母亲假装夹菜不说话，女儿停下筷子问为什么。父亲说这是为了她以后好，女儿意识到父母其实早就决定了，气氛变得很冷。
-```
-
-**生成视频**
-
+View video file
+View the skill output
+Example 3: Multi-person dialogue — New Year's Eve dinner table conflict
+What it tests: line timing in multi-person dialogue, reaction shots, family power dynamics, and the atmosphere of silence.
+Original plot
+At the New Year's Eve dinner table, a family of three is eating. The father suddenly announces he's going to sell the family's old house. The mother pretends to serve food and says nothing. The daughter stops her chopsticks and asks why. The father says it's for her own good. The daughter realizes her parents decided long ago, and the atmosphere turns cold.
+How it was invoked
+Use $cinematic-video-prompt-engineer to handle this plot:
+At the New Year's Eve dinner table, a family of three is eating. The father suddenly announces he's going to sell the family's old house. The mother pretends to serve food and says nothing. The daughter stops her chopsticks and asks why. The father says it's for her own good. The daughter realizes her parents decided long ago, and the atmosphere turns cold.
+Generated video
 <video src="./assets/demos/dialogue-scene.mp4" controls width="720"></video>
-
-[查看视频文件](./assets/demos/dialogue-scene.mp4)
-
-<details>
-<summary>查看 skill 输出内容</summary>
-
-```text
-【剧情诊断】
-情绪核心：表面是卖房决定，真正冲突是女儿发现自己被排除在家庭重大决定之外。
-视觉核心：除夕饭桌、红色灯笼光、热气腾腾的菜、母亲夹菜回避、女儿停筷、父亲稳定宣布。
-结构判断：适合 15 秒饭桌多人对话连续剪辑，需要切换三人反应，不适合单一长镜头。
-时长判断：15 秒内只呈现宣布、追问、父亲解释、女儿意识到四个核心节点，不展开争吵。
-取舍与补全：补入父亲和女儿关键台词，母亲用动作和沉默表达立场；结尾留给冷掉的饭桌气氛。
-
-【电影化改写策略】
-用饭桌中心构图和交叉特写表现权力关系：父亲坐主位，母亲在侧面回避，女儿在对面被迫接收决定。声音从热闹电视春晚逐渐被压低，只留下筷子碰碗声和沉默。
-
-【建议先生成的参考图】
-人物参考图：普通中国家庭父亲，五十岁左右，沉稳强势，深色毛衣，坐在年夜饭主位，暖红灯笼光，现实主义家庭电影质感。
-人物参考图：普通中国家庭母亲，五十岁左右，神情回避，围裙或居家毛衣，手里拿筷子，暖色饭桌光，现实主义家庭电影质感。
-人物参考图：成年女儿，二十多岁，普通冬季家居服，表情克制但受伤，坐在饭桌对面，暖红灯笼光，现实主义家庭电影质感。
-场景参考图：除夕夜中国家庭饭桌，桌上有热菜、碗筷、红色灯笼光，电视春晚在背景虚化，三人座位关系清晰，真实家庭电影场景质感，无人物。
-
-【最终视频提示词】
-基础概括：这是一段 15 秒除夕饭桌多人对话连续剪辑。一家三口围坐吃年夜饭，父亲突然宣布要卖掉家里的老房子，母亲假装夹菜回避，女儿追问原因后意识到父母早已决定，饭桌气氛从热闹瞬间变冷。整体为现实主义家庭电影质感，暖红灯笼光与逐渐冷下来的沉默形成反差。
-
-镜头01（0-4s）：MS，35mm，饭桌三人构图。电视里传来模糊春晚笑声，桌上菜还冒着热气。父亲坐主位，放下酒杯，语气平稳地说：“年后我准备把老房子挂出去。” 母亲筷子停了半拍，随即低头继续给女儿夹鱼，不看任何人。女儿的筷子停在半空。
-镜头02（4-8s）：切女儿 CU，50mm。她慢慢放下筷子，眼神从父亲转向母亲，发现母亲不敢看她。女儿压着声音问：“你们什么时候决定的？” 父亲画外音接上：“这事不用你操心，是为了你以后好。”
-镜头03（8-11s）：父亲 MCU，50mm，正面略低角度。父亲夹菜，动作故作自然，眼神没有躲，像在宣布一个已经盖章的结果。他补一句：“房子空着也是空着，卖了给你换个轻松点的开始。” 母亲的筷子在画面边缘轻轻碰到碗沿，发出一声细响。
-镜头04（11-15s）：回到三人 MS，镜头缓慢 Push in。女儿看着母亲，笑意一点点消失，嘴唇轻轻抿住，意识到他们早就商量好了。她低声说：“所以你们只是通知我。” 没有人回答。电视笑声被压到很远，桌上的热气在三人之间慢慢散掉，Fade to Black。
-负面约束：不要夸张吵架，不要哭喊，不要舞台剧式表演，不要字幕水印，不要人物脸部畸变，不要筷子和手指畸形。
-```
-
-</details>
-
-### 案例 4：30秒原创都市婚姻争吵戏，韩语密集对白版
-
-效果重点：测试 30 秒双人原生韩语密集对白、抢话与停顿、说话者和听者双表演轨、声线连续性，以及愤怒保护层逐渐裂开后的情绪转向。
-
-**原始剧情**
-
-深夜的首尔公寓，丈夫回家后告诉妻子，自己已经申请调往釜山，下个月就走。妻子真正愤怒的不是搬家，而是丈夫又一次没有询问她的意见。两个人从快速争辩逐渐说到这些年各自的牺牲，妻子最后问：“你至少应该先问问，我还想不想继续和你一起生活。”
-
-**调用方式**
-
-```text
-请用 $cinematic-video-prompt-engineer 创作一段30秒原创都市婚姻争吵戏。韩国都市公寓深夜，夫妻因为丈夫擅自申请异地调职爆发冲突，使用原生韩语密集对白。不要机械压缩台词，允许合理抢话、短暂重叠和语速变化，但必须保证人物口型、说话者身份、听者反应和情绪递进清楚。前半段是防御性争辩，后半段逐渐暴露婚姻里长期被忽视的痛苦，结尾保留沉默余韵。
-```
-
-**生成视频**
-
+View video file
+View the skill output
+Example 4: 30-second original urban marriage argument — dense Korean dialogue
+What it tests: 30 seconds of two-person native Korean dense dialogue, interruptions and pauses, dual performance tracks for speaker and listener, voice continuity, and the emotional turn as the protective layer of anger cracks open.
+Original plot
+A late-night Seoul apartment. The husband comes home and tells his wife he has applied for a transfer to Busan and leaves next month. What truly angers the wife isn't the move — it's that her husband once again didn't ask her opinion. The two move from rapid argument to the sacrifices each has made over the years, and the wife finally asks: "You should have asked first whether I still want to live with you."
+How it was invoked
+Use $cinematic-video-prompt-engineer to create an original 30-second urban marriage argument scene. Late night in a Seoul apartment; a couple erupts into conflict because the husband applied for a relocation without telling his wife, using native Korean dense dialogue. Don't mechanically compress the lines; allow reasonable interruptions, brief overlaps, and pace changes, but the lip-sync, speaker identity, listener reactions, and emotional progression must stay clear. The first half is defensive arguing; the second half gradually exposes the long-ignored pain in the marriage, and the ending keeps a lingering silence.
+Generated video
 <video src="./assets/demos/korean-marriage-argument-30s.mp4" controls width="720"></video>
-
-[查看视频文件](./assets/demos/korean-marriage-argument-30s.mp4)
-
-<details>
-<summary>查看 skill 输出内容</summary>
-
-```text
-【剧情诊断】
-情绪核心：表面冲突是丈夫擅自申请异地调职，真正矛盾是妻子长期被排除在共同生活的决定之外。丈夫用“为家庭负责”保护自己，妻子用愤怒保护被忽视、被牺牲的痛苦。
-视觉核心：深夜公寓厨房、尚未收起的公文袋、丈夫站在客厅入口、妻子守在料理台内侧、两人之间无法跨越的中岛台。冲突从快速反击推进到妻子声音破裂，最后落在两人隔桌沉默。
-结构判断：适合 30 秒四镜头对话交叉剪辑。先建立空间轴线，再把主要篇幅留给妻子的连续反击；中途切丈夫反应时让妻子台词作为画外音延续，最后回到妻子近景完成最脆弱的一句。
-时长判断：韩语对白密度较高，但抢话、短暂重叠和局部加速都由人物情绪驱动，能够在 30 秒内完整呈现。先简化运镜和次要动作，不机械删除关键台词；最后预留约 1.5 秒沉默。
-活人感处理：两个人都不是从第一秒开始失控。丈夫先用平静和事实口吻逃避商量，妻子先求证，再因他的理所当然被触发。眼神、呼吸、语速、停顿和身体距离必须围绕“谁有权决定共同生活”这一心理冲突发展。
-
-【电影化改写策略】
-采用写实韩剧家庭电影质感，遵守 180 度轴线：丈夫始终位于空间左侧，妻子位于空间右侧，中岛台是关系边界。镜头不做炫技环绕，冲突主要通过 OTS、CU、画外音和逐步收紧的景别推进。密集对白按语义节拍组织：通知 -> 追问 -> 防御 -> 抢话 -> 牺牲清单 -> 反问 -> 低声揭底。妻子的眼泪和声音破裂不能提前，丈夫只在听见“我辞掉工作”和最后一句时出现迟到的理解。
-
-【建议先生成的参考图】
-人物关系参考图：韩国都市夫妻，丈夫约三十八岁，深色通勤大衣、白衬衫略皱，疲惫克制；妻子约三十五岁，深灰针织衫、低马尾、淡妆和真实皮肤纹理。两人在现代公寓开放式厨房隔着中岛台对峙，丈夫在画面左侧客厅入口，妻子在画面右侧料理台内侧，深夜暖白吊灯与窗外冷蓝城市光混合，写实韩国家庭剧情电影质感，16:9。
-场景参考图：首尔普通中产公寓开放式厨房与客厅，深夜，木色中岛台，水槽、两只水杯、未拆开的公文袋，背景落地窗可见冷蓝城市灯光，室内暖白吊灯为主光源，空间轴线和两侧站位清晰，无人物，无可读文字。
-
-【最终视频提示词】
-基础概括：30秒、16:9、写实韩剧都市婚姻冲突短片，原生同步韩语对白。深夜首尔公寓开放式厨房，丈夫通知妻子自己已申请调往釜山，妻子因再次被排除在共同决定之外爆发。四镜头对话交叉剪辑，遵守180度轴线：丈夫始终在空间左侧，妻子始终在右侧，中岛台保持在两人之间。表演由心理动机驱动，不是持续喊叫；愤怒先充当保护层，悲伤和声音破裂到后半段才出现。人物面孔、年龄、服装、声线、站位和道具全程一致。
-
-角色与声音：丈夫38岁，低沉偏哑的成熟男中音，习惯压低音量讲道理，疲惫时句尾略短；妻子35岁，清晰偏冷的成熟女中音，前半段语速快但咬字准确，后半段音量下降、呼吸变碎。两人韩语口型与音节同步，抢话时各自独立动唇，不能交换台词或声音。
-
-SHOT 1（0.0-4.8s）：MS，35mm，厨房与客厅双人构图。丈夫从左侧入口停下，把公文袋放到中岛台边缘，纸袋与木面发生真实接触，手指停留半拍才松开。他没有直视妻子，像在汇报已经完成的安排，用刻意平静的语气说：“이번 인사, 부산으로 신청했어. 다음 달부터 내려가.” 妻子在右侧擦杯子的动作逐渐停住，眼睛先抬向他，随后下巴才轻抬。杯子保持稳定，肩膀随屏住的呼吸微微抬起。最后一个词落下时切她的近景。
-
-SHOT 2（4.8-12.0s）：丈夫肩后 OTS 转妻子 CU，50mm。4.8-7.0s，她先确认自己没有听错，眉心轻收，语速不快：“신청했다고? 나한테 말도 없이?” 丈夫在画外立刻防御：“말하면 또 싸울 거잖아. 어차피 당신은 안 갈 거고.” 7.0-9.5s，他说到“안 갈 거고”时，妻子短促吸气，身体向前半步，眼神攻击性上升，抢进句尾：“내가 왜 안 가는데?” 两人只重叠约0.3秒，丈夫随即让出声音。9.5-12.0s，她盯住他，右手指尖压住杯沿，指节轻微泛白，接着问：“당신이 한 번이라도 물어봤어?” 问完不立刻哭，嘴唇收紧，等待他的回答。
-
-SHOT 3（12.0-23.0s）：切丈夫 CU 后再以妻子画外音延续。12.0-15.0s，丈夫下颌绷紧，目光仍对准右侧，语速加快为自己辩护：“나도 이 집 지키려고 버틴 거야.” 说到“지키려고”时身体微微前倾。15.0s妻子从画外抢入：“집?” 硬切回她的 BCU。15.0-19.5s，她发出一声没有笑意的短促气音，愤怒开始裂开，快速但清晰地说：“난 당신 어머니 병원 다니고, 내 일 그만두고, 세 번이나 이사했어.” 每列举一件事，声音都更低而不是更响；说到“내 일 그만두고”时目光短暂下落，喉咙收紧，下眼睑出现水光但泪不落。19.5-23.0s，她重新看回丈夫：“그런데 당신은 늘 혼자 결정해.” 最后半句明显放慢。镜头短暂切丈夫听者反应，他张口想反驳又停住，完成一次克制吞咽，眼神第一次避开。
-
-SHOT 4（23.0-30.0s）：回到妻子 CU，85mm，极慢 Dolly In，只推进到更亲密的近景。丈夫画外音带着受伤和残余防御问：“그럼 나보고 뭘 어떻게 하라고?” 23.8-25.0s，妻子原本准备立刻反击，却在吸气时失败，嘴唇微张后闭上，停顿约0.5秒。25.0-28.5s，她把音量降下来，眼眶湿润但不崩溃，先说：“적어도 한 번은...” 省略处不是忘词，而是在决定是否说出最脆弱的事实。她重新看住丈夫，声音第一次轻微破裂：“내가 아직 당신이랑 같이 살고 싶은지, 먼저 물어봤어야지.” “같이 살고 싶은지”放慢，不抢拍。28.5-30.0s，她说完后手指从杯沿慢慢松开，没有擦泪；丈夫仍在模糊前景里静止，鼻腔缓慢呼气。两人隔着中岛台对视，无人补充台词，保留室内沉默和冰箱低频，直接结束，不淡出。
-
-整体声音与光影：室内暖白吊灯为主光，从上方偏右照亮妻子，窗外冷蓝城市光勾出丈夫左侧轮廓；光源方向和夜景位置全程不变。无背景音乐。保留门锁余响、公文袋落桌、杯底轻触木面、冰箱低频、远处城市交通、衣料摩擦、真实吸气和吞咽。对白优先级最高，环境声不遮盖韩语，空间反射保持同一公寓声学；切丈夫反应时，妻子画外音仍从画面右侧传来。
-
-负面约束：不要字幕、可读文字、水印或Logo；不要持续尖叫、舞台剧式挥手、突然流泪、固定假笑、空洞凝视或情绪跳变；不要人物换脸、服装变化、声线互换、口型错位、抢话时双方共用同一嘴型；不要越过180度轴线、站位互换、中岛台消失、杯子漂移、手指穿模、光影方向突变、无原因运镜、广告片磨皮或结尾台词刚说完立即截断。
-```
-
-</details>
-
-## 文件与反馈
-
-| 入口 | 用途 |
-| --- | --- |
-| [SKILL.md](cinematic-video-prompt-engineer/SKILL.md) | 任务选择、交付阶段、时长和自更新规则 |
-| [导演模块](cinematic-video-prompt-engineer/references/director_modules.md) | 表演、调度、动作、转场、声音与光影 |
-| [素材分工](cinematic-video-prompt-engineer/references/multimodal_reference_roles.md) | 分镜板、有序关键帧、视频和音频参考 |
-| [接片流程](cinematic-video-prompt-engineer/references/continuation_workflow.md) | 补前段、接尾部与下一场 |
-| [评估与返修](cinematic-video-prompt-engineer/references/generation_repair.md) | 证据、局部编辑、提示词修订与试拍 |
-| [评测用例](cinematic-video-prompt-engineer/references/evaluation_cases.md) | 维护时检查输出和工作流边界 |
-
-欢迎[提交反馈](https://github.com/CyberJ0605/cinematic-video-prompt-engineer-skill/issues)。请尽量附上原始需求、实际输入、目标模型，以及预期和实际结果首次出现差异的时间点。
-
-## License
-
-本项目使用 [MIT License](LICENSE)。你可以自由使用、修改和分享，但请保留原作者与许可证信息。
+View video file
+View the skill output
+Changelog
+Only the three most recent updates are kept here.
+v2.0.0 · Task-specific capabilities (2026-12-18)
+Reworked workflow: separates the current deliverable stage, production path, and output detail level. Supports standalone prompt review, storyboard design, ordered keyframes, and blocking previz.
+Distinguishes story continuation, opening prequels, same-shot extension, and local edits; adds final-video diagnosis, minimal-scope repair, and test-shoot plans.
+Strengthened speaker attribution, voice-over, eyeline, contact outcomes, and sound continuity across cuts. Default single-clip cap of 30s, with longer timelines when explicitly requested.
+v1.9.7 · Self-update, keyframes & performance repair (2026-12-03)
+Adds "update yourself": backup before updating, verify after updating. Separates scene base images from narrative keyframes; adds methods for misread performances and repair.
+v1.9.6 · Narrative continuity & reference-image evidence (2026-11-30)
+Controls the language of prompt, dialogue, and on-screen text separately; checks cross-shot action, character, and prop states against the actual last frame and reference assets.
+Files & feedback
+Entry
+Purpose
+SKILL.md
+Task selection, deliverable stages, duration, and self-update rules
+Director modules
+Performance, blocking, action, transitions, sound, and lighting
+Reference roles
+Storyboards, ordered keyframes, video and audio references
+Continuation workflow
+Opening prequels, ending extensions, and next scenes
+Review & repair
+Evidence, local edits, prompt revisions, and test shoots
+Evaluation cases
+Maintenance checks for outputs and workflow boundaries
+Feedback on this English edition (translation, wording, page layout): open an issue in this fork. Please include the original request, the actual input, the target model, and the first moment where the expected and actual results diverge.
+Feedback on the skill itself (rules, workflow, generation quality): open an issue in the upstream repository.
+Credits
+Maintainer of this English edition
+walid23dz (Walid Amaidia)
+GitHub: https://github.com/walid23dz
+Repository: https://github.com/walid23dz/cinematic-video-prompt-engineer-skill
+Original author
+CyberJ0605 (赛博杰尼) — creator of Cinematic Video Prompt Engineer, its workflow, and its rule library.
+Douyin: https://v.douyin.com/xWmvnWdJUS8/
+X: https://x.com/Merak1990
+WeChat Official Account: Newshare
+Original repository: https://github.com/CyberJ0605/cinematic-video-prompt-engineer-skill
+The QR code above belongs to the original author's WeChat Official Account (Newshare).
+License
+This project is licensed under the MIT License. You are free to use, modify, and share it, provided the original author and license notice are preserved.
